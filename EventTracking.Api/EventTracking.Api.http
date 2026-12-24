@@ -1,0 +1,188 @@
+@baseUrl = http://localhost:5210
+@appCode = portfolio
+
+# Cada 204 guarda un evento real con metadata.source = qa_http.
+### 204 · page_view
+POST {{baseUrl}}/api/events
+Content-Type: application/json
+
+{
+  "applicationCode": "{{appCode}}",
+  "eventType": "page_view",
+  "metadata": {
+    "source": "qa_http"
+  },
+  "path": "/qa/proyectos?demo=1#ejemplo",
+  "sessionId": "88781890-72d2-4d33-8398-895de0f27345",
+  "referrer": "https://example.org/origen",
+  "deviceType": "desktop",
+  "browser": "Chrome",
+  "operatingSystem": "macOS"
+}
+
+### 204 · resume_click
+POST {{baseUrl}}/api/events
+Content-Type: application/json
+
+{
+  "applicationCode": "{{appCode}}",
+  "eventType": "resume_click",
+  "metadata": {
+    "source": "qa_http"
+  }
+}
+
+### 204 · linkedin_click
+POST {{baseUrl}}/api/events
+Content-Type: application/json
+
+{
+  "applicationCode": "{{appCode}}",
+  "eventType": "linkedin_click",
+  "metadata": {
+    "source": "qa_http"
+  }
+}
+
+### 204 · github_click
+POST {{baseUrl}}/api/events
+Content-Type: application/json
+
+{
+  "applicationCode": "{{appCode}}",
+  "eventType": "github_click",
+  "metadata": {
+    "source": "qa_http"
+  }
+}
+
+### 204 · project_view
+POST {{baseUrl}}/api/events
+Content-Type: application/json
+
+{
+  "applicationCode": "{{appCode}}",
+  "eventType": "project_view",
+  "metadata": {
+    "source": "qa_http",
+    "project": "demo"
+  },
+  "path": "/qa/proyectos/demo"
+}
+
+### 400 · page_view · falta path
+POST {{baseUrl}}/api/events
+Content-Type: application/json
+
+{
+  "applicationCode": "{{appCode}}",
+  "eventType": "page_view",
+  "metadata": {
+    "source": "qa_http"
+  }
+}
+
+### 400 · bad-type · tipo inválido
+POST {{baseUrl}}/api/events
+Content-Type: application/json
+
+{
+  "applicationCode": "{{appCode}}",
+  "eventType": "bad-type",
+  "metadata": {
+    "source": "qa_http"
+  }
+}
+
+### 400 · Tipo vacío · tipo inválido
+POST {{baseUrl}}/api/events
+Content-Type: application/json
+
+{
+  "applicationCode": "{{appCode}}",
+  "eventType": "",
+  "metadata": {
+    "source": "qa_http"
+  }
+}
+
+### 400 · resume_click · metadata
+POST {{baseUrl}}/api/events
+Content-Type: application/json
+
+{
+  "applicationCode": "{{appCode}}",
+  "eventType": "resume_click",
+  "metadata": []
+}
+
+### 400 · project_view · browser
+POST {{baseUrl}}/api/events
+Content-Type: application/json
+
+{
+  "applicationCode": "{{appCode}}",
+  "eventType": "project_view",
+  "metadata": {
+    "source": "qa_http"
+  },
+  "browser": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+}
+
+### 404 · github_click
+POST {{baseUrl}}/api/events
+Content-Type: application/json
+
+{
+  "applicationCode": "qa_et_missing",
+  "eventType": "github_click",
+  "metadata": {
+    "source": "qa_http"
+  }
+}
+
+# Consultas administrativas. VS Code REST Client toma la clave del entorno del editor.
+# Sustituye el UUID de ejemplo por uno del listado.
+@eventId = 05227719-abe2-497d-9cb6-5bc86a188776
+
+### Listar aplicaciones
+GET {{baseUrl}}/api/applications?isActive=true
+X-Admin-Api-Key: {{$processEnv AdminApiKey__Key}}
+
+### Consultar aplicación
+GET {{baseUrl}}/api/applications/{{appCode}}
+X-Admin-Api-Key: {{$processEnv AdminApiKey__Key}}
+
+### Consultar eventos
+GET {{baseUrl}}/api/events?applicationCode={{appCode}}&page=1&pageSize=50
+X-Admin-Api-Key: {{$processEnv AdminApiKey__Key}}
+
+### Consultar detalle de evento
+GET {{baseUrl}}/api/events/{{eventId}}
+X-Admin-Api-Key: {{$processEnv AdminApiKey__Key}}
+
+### Resumir eventos
+GET {{baseUrl}}/api/events/summary?applicationCode={{appCode}}
+X-Admin-Api-Key: {{$processEnv AdminApiKey__Key}}
+
+### Agrupar eventos
+GET {{baseUrl}}/api/events/statistics?eventType=page_view&groupBy=path
+X-Admin-Api-Key: {{$processEnv AdminApiKey__Key}}
+
+### Eventos por intervalo UTC y tipo
+GET {{baseUrl}}/api/events?applicationCode={{appCode}}&eventType=page_view&from=2026-01-01&to=2027-01-01&pageSize=10&includeIpAddress=true
+X-Admin-Api-Key: {{$processEnv AdminApiKey__Key}}
+
+### Sin credenciales · 401
+GET {{baseUrl}}/api/applications
+
+### Crear aplicación · 201 (guarda datos, repetir el código devuelve 409)
+POST {{baseUrl}}/api/applications
+Content-Type: application/json
+X-Admin-Api-Key: {{$processEnv AdminApiKey__Key}}
+
+{
+  "name": "Mi tienda",
+  "code": "mi-tienda",
+  "isActive": true
+}

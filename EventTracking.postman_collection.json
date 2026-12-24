@@ -1,0 +1,166 @@
+{
+  "info": {
+    "name": "EventTracking local",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "X-Admin-Api-Key",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{vault:eventtracking-admin}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "eventId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Aplicaciones",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5210/api/applications"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Portfolio",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5210/api/applications/portfolio"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Eventos",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5210/api/events?applicationCode=portfolio"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const id = pm.response.json().items?.[0]?.id;",
+              "pm.collectionVariables.set(\"eventId\", id || \"\");"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Detalle del último evento",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5210/api/events/{{eventId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resumen",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5210/api/events/summary?applicationCode=portfolio"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Estadísticas",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5210/api/events/statistics?applicationCode=portfolio&groupBy=eventType"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Crear aplicación (guarda datos)",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:5210/api/applications",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Mi tienda\",\n  \"code\": \"mi-tienda\",\n  \"isActive\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
