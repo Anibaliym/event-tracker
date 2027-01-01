@@ -1,0 +1,11 @@
+# Solo enviar a Docker los archivos necesarios para publicar la API.
+**
+!EventTracking.Api/
+!EventTracking.Api/EventTracking.Api.csproj
+!EventTracking.Api/**/*.cs
+!EventTracking.Api/appsettings.json
+!EventTracking.Api/appsettings.Production.json
+
+# Excluir también el código generado por compilaciones locales.
+**/bin/
+**/obj/

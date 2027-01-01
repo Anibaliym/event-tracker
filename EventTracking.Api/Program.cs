@@ -11,6 +11,24 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+if (builder.Environment.IsProduction())
+{
+    if (string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("EventTracking")))
+        throw new InvalidOperationException("Falta configurar ConnectionStrings:EventTracking.");
+
+    if (string.IsNullOrWhiteSpace(builder.Configuration["AdminApiKey:Key"]))
+        throw new InvalidOperationException("Falta configurar AdminApiKey:Key.");
+
+    if (Environment.GetEnvironmentVariable("PORT") is { } portValue)
+    {
+        if (!int.TryParse(portValue, out var port) || port is < 1 or > 65535)
+            throw new InvalidOperationException("PORT debe ser un entero entre 1 y 65535.");
+
+        builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+    }
+}
+
+builder.Services.AddHealthChecks();
 const int maxBodyBytes = 16 * 1024;
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = maxBodyBytes);
 builder.Services.AddScoped<IEventService, EventService>();
@@ -35,7 +53,7 @@ builder.Services.PostConfigure<ForwardedHeadersOptions>(options =>
     // Una lista vacía nunca debe habilitar la confianza en cualquier remitente.
     options.ForwardedHeaders = proxies.Length == 0
         ? ForwardedHeaders.None
-        : ForwardedHeaders.XForwardedFor;
+        : ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
     options.ForwardLimit = 1;
 });
 
@@ -151,5 +169,9 @@ app.Use(async (context, next) =>
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+app.MapHealthChecks("/health", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+{
+    Predicate = _ => false // Solo verifica el proceso, incluso si se agregan comprobaciones de BD.
+}).DisableRateLimiting();
 app.MapControllers();
 await app.RunAsync();
